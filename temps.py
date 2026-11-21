@@ -264,24 +264,21 @@ TEMPLATES = {
 {%- endif -%}"""
     },
 
-    # The model ends its reply with a newline itself, so the one in front of <SPECIAL_12> must not be added
-    # a second time: with two newlines the history no longer matches the KV cache.
-    # Every block ends with its newline. If the system block ended without it, the warmup would end in a
-    # different token than the same text has inside a full prompt, and the first query would miss the cache.
-    "nemotron": {
+    # K2 Horizon: uses <|ifm|im_start|> / <|ifm|im_end|> and empty <ifm|think> block to suppress internal reasoning
+    "horizon": {
         "bos": "",
-        "eos": "<SPECIAL_12>",
+        "eos": "<|ifm|im_end|>",
         "template": """{%- set shared_prompt = __RULE__ -%}
-{{- '<SPECIAL_10>System\n' + shared_prompt + '\n' -}}
+{{- '<|ifm|im_start|>system\n' + shared_prompt + '<|ifm|im_end|>\n' -}}
 {%- for message in messages -%}
     {%- if message.role == 'assistant' -%}
-        {{- '<SPECIAL_11>Assistant\n<think></think>' + message.content.rstrip() + '\n<SPECIAL_12>\n' -}}
+        {{- '<|ifm|im_start|>assistant\n<ifm|think>\n</ifm|think>\n' + message.content + '<|ifm|im_end|>\n' -}}
     {%- else -%}
-        {{- '<SPECIAL_11>User\n' + message.content + '\n' -}}
+        {{- '<|ifm|im_start|>' + message.role + '\n' + message.content + '<|ifm|im_end|>\n' -}}
     {%- endif -%}
 {%- endfor -%}
 {%- if add_generation_prompt -%}
-{{- '<SPECIAL_11>Assistant\n<think></think>' -}}
+{{- '<|ifm|im_start|>assistant\n<ifm|think>\n</ifm|think>\n' -}}
 {%- endif -%}"""
     }
 }
