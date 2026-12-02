@@ -1,0 +1,357 @@
+[
+  {
+    "name": "Spark-X2.6 1.7B",
+    "repo": "XHToken/Spark-X2.6-1.7B-GGUF",
+    "quant": "Spark-X2.6-1.7B-Q4_K_M.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Supra-Router-51M",
+    "repo": "SupraLabs/Supra-Router-51M-gguf",
+    "quant": "Supra-Router-51M-Q1_0.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Llama-3.2-1B",
+    "repo": "unsloth/Llama-3.2-1B-Instruct-GGUF",
+    "quant": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+    "family": "llama",
+    "valid": true
+  },
+  {
+    "name": "Llama-3.1-8B",
+    "repo": "unsloth/Llama-3.1-8B-Instruct-GGUF",
+    "quant": "Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+    "family": "llama",
+    "valid": true
+  },
+  {
+    "name": "Llama-3.2-3B",
+    "repo": "unsloth/Llama-3.2-3B-Instruct-GGUF",
+    "quant": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "family": "llama",
+    "valid": true
+  },
+  {
+    "name": "Ternary-Bonsai-2-2B",
+    "repo": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+    "quant": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Ternary-Bonsai-2-4B",
+    "repo": "prism-ml/Ternary-Bonsai-2-4B-gguf",
+    "quant": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Ternary-Bonsai-2-9B",
+    "repo": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+    "quant": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Ternary-Bonsai-2-27B",
+    "repo": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+    "quant": "Ternary-Bonsai-2-27B-Q2_0.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "gemma-4-E2B",
+    "repo": "unsloth/gemma-4-E2B-it-GGUF",
+    "quant": "gemma-4-E2B-it-Q4_K_M.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "gemma 4 E4B",
+    "repo": "unsloth/gemma-4-E4B-it-GGUF",
+    "quant": "gemma-4-E4B-it-Q4_K_M.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "gemma 4 12B",
+    "repo": "unsloth/gemma-4-12b-it-GGUF",
+    "quant": "gemma-4-12b-it-Q4_K_M.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "gemma 4 26B A4B",
+    "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "quant": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+    "family": "chatml",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.5 0.8B",
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "quant": "Qwen3.5-0.8B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.5 2B",
+    "repo": "unsloth/Qwen3.5-2B-GGUF",
+    "quant": "Qwen3.5-2B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.5 4B",
+    "repo": "unsloth/Qwen3.5-4B-GGUF",
+    "quant": "Qwen3.5-4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.5 9B",
+    "repo": "unsloth/Qwen3.5-9B-GGUF",
+    "quant": "Qwen3.5-9B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.6 14B A3B VibeForged",
+    "repo": "Vegss/Qwen3.6-14B-A3B-VibeForged-v2-GGUF",
+    "quant": "Qwen3.6-14B-A3B-VibeForged-v2-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Qwen3.6 35B A3B",
+    "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "quant": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "gpt oss 20b",
+    "repo": "unsloth/gpt-oss-20b-GGUF",
+    "quant": "gpt-oss-20b-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 1.2B",
+    "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF",
+    "quant": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "GLM 4.7 Flash REAP 23B A3B",
+    "repo": "unsloth/GLM-4.7-Flash-REAP-23B-A3B-GGUF",
+    "quant": "GLM-4.7-Flash-REAP-23B-A3B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "GLM 4.7 Flash",
+    "repo": "unsloth/GLM-4.7-Flash-GGUF",
+    "quant": "GLM-4.7-Flash-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 2.6B",
+    "repo": "LiquidAI/LFM2.5-2.6B-GGUF",
+    "quant": "LFM2.5-2.6B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 8B A1B",
+    "repo": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+    "quant": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 230M",
+    "repo": "LiquidAI/LFM2.5-230M-GGUF",
+    "quant": "LFM2.5-230M-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 350M",
+    "repo": "LiquidAI/LFM2.5-350M-GGUF",
+    "quant": "LFM2.5-350M-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM2.5 24B A2B",
+    "repo": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+    "quant": "LFM2.5-24B-A2B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "LFM3 1.7B",
+    "repo": "LiquidAI/LFM3-1.7B-GGUF",
+    "quant": "LFM3-1.7B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "NVIDIA Nemotron 3 Nano 4B",
+    "repo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+    "quant": "NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "granite 4.2 3B",
+    "repo": "ibm-granite/granite-4.2-3b-GGUF",
+    "quant": "granite-4.2-3b-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "granite 4.2 8B",
+    "repo": "ibm-granite/granite-4.2-8b-GGUF",
+    "quant": "granite-4.2-8b-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Ling 3.0 tiny",
+    "repo": "inclusionAI/Ling-3.0-tiny-GGUF",
+    "quant": "Ling-3.0-tiny-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Spark X2.6 4B",
+    "repo": "XHToken/Spark-X2.6-4B-GGUF",
+    "quant": "Spark-X2.6-4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "maple preview",
+    "repo": "deepgrove/maple-preview-GGUF",
+    "quant": "maple-preview-TQ2_0-head-Q4_K.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiniCPM V 4.7 1B",
+    "repo": "openbmb/MiniCPM-V-4.7-1B-gguf",
+    "quant": "thinking/MiniCPM-V-4_7-1B-Q4_K_M-thinking.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiniCPM5 1B",
+    "repo": "openbmb/MiniCPM5-1B-GGUF",
+    "quant": "MiniCPM5-1B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiniCPM5 2B",
+    "repo": "openbmb/MiniCPM5-2B-GGUF",
+    "quant": "MiniCPM5-2B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiniCPM V 4.7 35B A3B",
+    "repo": "openbmb/MiniCPM-V-4.7-35B-A3B-gguf",
+    "quant": "thinking/MiniCPM-V-4_7-35B-A3B-Q4_K_M-thinking.gguf",
+    "valid": true
+  },
+  {
+    "name": "Ministral 3 8B",
+    "repo": "unsloth/Ministral-3-8B-Instruct-2512-GGUF",
+    "quant": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Ministral 3 3B",
+    "repo": "unsloth/Ministral-3-3B-Instruct-2512-GGUF",
+    "quant": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Ministral 3 14B",
+    "repo": "unsloth/Ministral-3-14B-Instruct-2512-GGUF",
+    "quant": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Nanbeige Nanbeige4.2 3B",
+    "repo": "bartowski/Nanbeige_Nanbeige4.2-3B-GGUF",
+    "quant": "Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiMo V2.6 Distill Qwen 9B",
+    "repo": "bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF",
+    "quant": "MiMo-V2.6-Distill-Qwen-9B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Hy Memory 30B A3B",
+    "repo": "tencent/Hy-Memory-30B-A3B-GGUF",
+    "quant": "Hy-Memory-30B-A3B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Lythri 7B A4B",
+    "repo": "Lythri/Lythri-7B-A4B-Q4_0_8-GGUF",
+    "quant": "Lythri-7B-A4B-Q4_0_8.gguf",
+    "valid": true
+  },
+  {
+    "name": "Lythri 4B A2B",
+    "repo": "Lythri/Lythri-4B-A2B-Q4_0_8-GGUF",
+    "quant": "Lythri-4B-A2B-Q4_0_8.gguf",
+    "valid": true
+  },
+  {
+    "name": "K2 Horizon 0.9B",
+    "repo": "IFM/K2-Horizon-0.9B-GGUF",
+    "quant": "K2-Horizon-1B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "K2 Horizon 3.7B",
+    "repo": "IFM/K2-Horizon-3.7B-GGUF",
+    "quant": "K2-Horizon-4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "K2 Horizon MoVA 36B A4B",
+    "repo": "IFM/K2-Horizon-MoVA-36B-A4B-GGUF",
+    "quant": "K2-Horizon-MoVA-36B-A4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Raon 1 nano",
+    "repo": "KRAFTON/Raon-1-nano-gguf",
+    "quant": "raon-1-nano-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Raon 1 mini preview",
+    "repo": "KRAFTON/Raon-1-mini-preview-gguf",
+    "quant": "raon-1-mini-preview-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "Ternary Bonsai 2.5 27B",
+    "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "quant": "Ternary-Bonsai-2.5-27B-Q2_0.gguf",
+    "valid": true
+  },
+  {
+    "name": "GigaChat4 37B A4B",
+    "repo": "AtomicChat/GigaChat4-37B-A4B-GGUF",
+    "quant": "GigaChat4-37B-A4B-Q4_K_M/GigaChat4-37B-A4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "SenseNova Loop 9B",
+    "repo": "sensenova/SenseNova-Loop-9B-GGUF",
+    "quant": "SenseNova-Loop-9B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "NVIDIA Nemotron 3.5 Bolt E4B",
+    "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+    "quant": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "NVIDIA Nemotron 3.5 Lightning 30B A3B",
+    "repo": "AtomicChat/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "quant": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf",
+    "valid": true
+  }
+]

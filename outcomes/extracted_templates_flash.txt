@@ -2,7 +2,7 @@ Found 3 unique templates across 4 files.
 ==================================================
 
 Models using this template (1):
-  - K2-Horizon-1B-Q4_K_M.gguf
+  - K2-Horizon-1B-Q4_K_M.gguf (bos='<|begin_of_text|>', eos='<|endoftext|>')
 
 Template:
 {{- bos_token }}
@@ -892,7 +892,7 @@ false
 --------------------------------------------------
 
 Models using this template (1):
-  - Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf
+  - Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf (bos='<|im_start|>', eos='<|im_end|>')
 
 Template:
 
@@ -1094,7 +1094,7 @@ multiple lines
 --------------------------------------------------
 
 Models using this template (1):
-  - Ternary-Bonsai-2-2B-Q2_0.gguf
+  - Ternary-Bonsai-2-2B-Q2_0.gguf (bos='<|endoftext|>', eos='<|im_end|>')
 
 Template:
 {%- set image_count = namespace(value=0) %}
@@ -1255,3 +1255,4 @@ Template:
 
 Models with NO chat template found:
   - Supra-Router-51M-Q1_0.gguf
+

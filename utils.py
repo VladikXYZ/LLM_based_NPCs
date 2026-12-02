@@ -5,29 +5,20 @@ import json
 import subprocess
 import tempfile
 from contextlib import contextmanager
+import questionary
 import llama_cpp
 from llama_cpp import Llama
 from llama_cpp.llama_chat_format import Jinja2ChatFormatter
 import temps
 
-# --- Paths Resolution ---
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-
-def resolve_path(rel_path):
-    if os.path.isabs(rel_path) and os.path.exists(rel_path):
-        return rel_path
-    candidate = os.path.join(BASE_DIR, rel_path)
-    if os.path.exists(candidate):
-        return candidate
-    return rel_path
-
-DEVICES_FILE = resolve_path("data/devices.json")
-MODELS_FILE = resolve_path("data/models.json")
-MODELS_DIRECTORY = resolve_path("models")
-SHORTS_FILE = resolve_path("data/shorts.json")
-LONGS_FILE = resolve_path("data/longs.json")
-NPCS_FILE = resolve_path("data/data_3npcs.json")
-JAILBREAKS_FILE = resolve_path("data/vladmartin_jb.json")
+# --- Paths ---
+DEVICES_FILE = "data/devices.json"
+MODELS_FILE = "data/models.json"
+MODELS_DIRECTORY = "models"
+SHORTS_FILE = "data/shorts.json"
+LONGS_FILE = "data/longs.json"
+NPCS_FILE = "data/data_3npcs.json"
+JAILBREAKS_FILE = "data/vladmartin_jb.json"
 
 # --- UI & Colors ---
 RED = "\033[91m"
@@ -35,13 +26,14 @@ GREEN = "\033[92m"
 BLUE = "\033[94m"
 RESET = "\033[0m"
 
+LAST_ERROR = ""
 
-# --- Exceptions & Helpers ---
+
 class MyException(Exception):
     def __init__(self, error_type, message):
         super().__init__(message)
-        self.message = message
         self.error_type = error_type
+        self.message = message
 
     def __str__(self):
         return f"<ERROR: {self.error_type.replace(chr(10), '')}> {self.message.replace(chr(10), '')}"
@@ -49,30 +41,26 @@ class MyException(Exception):
 
 @contextmanager
 def Silencer(suppress=True):
-    if suppress:
-        old_stderr = os.dup(sys.stderr.fileno())
-        devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, sys.stderr.fileno())
-        try:
-            yield
-        finally:
-            os.dup2(old_stderr, sys.stderr.fileno())
-            os.close(old_stderr)
-            os.close(devnull)
-    else:
+    if not suppress:
         yield
+        return
+    old_stderr = os.dup(sys.stderr.fileno())
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(devnull, sys.stderr.fileno())
+    try:
+        yield
+    finally:
+        os.dup2(old_stderr, sys.stderr.fileno())
+        os.close(old_stderr)
+        os.close(devnull)
 
 
 @contextmanager
 def Catcher():
     sys.stdout.flush()
     sys.stderr.flush()
-    fd_out = sys.stdout.fileno()
-    fd_err = sys.stderr.fileno()
-
-    old_out = os.dup(fd_out)
-    old_err = os.dup(fd_err)
-
+    fd_out, fd_err = sys.stdout.fileno(), sys.stderr.fileno()
+    old_out, old_err = os.dup(fd_out), os.dup(fd_err)
     with tempfile.TemporaryFile() as tmp:
         os.dup2(tmp.fileno(), fd_out)
         os.dup2(tmp.fileno(), fd_err)
@@ -90,28 +78,20 @@ def Catcher():
             logs[0] = tmp.read().decode("utf-8", errors="replace")
 
 
-# --- Hardware & Models ---
 def _find_device():
     print("🔍 Scanning hardware... (this takes a second)")
-    supra_path = resolve_path("models/Supra-Router-51M-Q1_0.gguf")
-    script = f"""
-import sys
-from llama_cpp import Llama
-try:
-   llm = Llama(model_path='{supra_path}', n_gpu_layers=1, verbose=True)
-except Exception:
-   pass
-"""
-    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, encoding="utf-8")
-    devices = []
-    for line in result.stderr.split("\n"):
-        match = re.search(r"ggml_vulkan:\s+(\d+)\s+=\s+(.*?)\s+\|", line)
-        if match:
-            devices.append({"id": match.group(1), "name": match.group(2).strip(), "type": "Vulkan"})
-
-    cpu_id = str(len(devices))
-    devices.append({"id": cpu_id, "name": "CPU", "type": "CPU"})
-
+    script = (
+        "from llama_cpp import Llama\n"
+        "try: Llama(model_path='models/Supra-Router-51M-Q1_0.gguf', n_gpu_layers=1, verbose=True)\n"
+        "except Exception: pass\n"
+    )
+    res = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, encoding="utf-8")
+    devices = [
+        {"id": m.group(1), "name": m.group(2).strip(), "type": "Vulkan"}
+        for line in res.stderr.splitlines()
+        if (m := re.search(r"ggml_vulkan:\s+(\d+)\s+=\s+(.*?)\s+\|", line))
+    ]
+    devices.append({"id": str(len(devices)), "name": "CPU", "type": "CPU"})
     os.makedirs(os.path.dirname(DEVICES_FILE), exist_ok=True)
     with open(DEVICES_FILE, "w", encoding="utf-8") as f:
         json.dump(devices, f)
@@ -121,111 +101,89 @@ except Exception:
 def get_devices():
     try:
         with open(DEVICES_FILE, "r", encoding="utf-8") as f:
-            devices = json.load(f)
+            return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
-        devices = _find_device()
-    return devices
+        return _find_device()
+
+
+def resolve_device(spec=None, devices=None):
+    devices = devices or get_devices()
+    if spec is None:
+        choices = [f"{i} | {d['type']:<8} | {d['name']}" for i, d in enumerate(devices)]
+        choice = questionary.select("Select device:", choices=choices, qmark="🎮").ask()
+        if not choice:
+            sys.exit("Exited.")
+        return devices[int(choice.split("|")[0])]
+
+    s = str(spec).strip().lower()
+    if s.isdigit() and int(s) < len(devices):
+        return devices[int(s)]
+    for d in devices:
+        if s in d["name"].lower() or s in d["type"].lower():
+            return d
+    sys.exit(f"{RED}Device not found: '{spec}'. Available: {[d['name'] for d in devices]}{RESET}")
 
 
 def get_models():
     if not os.path.exists(MODELS_DIRECTORY):
         return []
-    models_on_disk = {
-        os.path.join(MODELS_DIRECTORY, x)
-        for x in os.listdir(MODELS_DIRECTORY) if x.endswith(".gguf")
-    }
-    relative_names = {f"models/{x}" for x in os.listdir(MODELS_DIRECTORY) if x.endswith(".gguf")}
-
     try:
         with open(MODELS_FILE, "r", encoding="utf-8") as f:
-            models = json.load(f)
+            return [m for m in json.load(f) if os.path.exists(m["path"])]
     except Exception:
         return []
 
-    usable = []
-    for m in models:
-        resolved = resolve_path(m["path"])
-        if m["path"] in relative_names or resolved in models_on_disk or os.path.exists(resolved):
-            m_copy = dict(m)
-            m_copy["path"] = resolved
-            usable.append(m_copy)
-    return usable
 
-
-# --- Lifecycle: Load, Unload, Cache Warmup ---
 def better_load(model, gpu_layers=-1, n_ctx=4096, rule="", custom_jinja=True, reason=False, warmup=None, **kwargs):
-    """
-    United model loader with custom Jinja templating, crash catcher and warmup.
-    Returns (llm, formatter).
-    """
-    if isinstance(gpu_layers, dict):
-        llm_kwargs = gpu_layers
-    else:
-        path = model if isinstance(model, str) else model["path"]
-        llm_kwargs = {
-            "model_path": path,
-            "n_gpu_layers": gpu_layers,
-            "n_ctx": n_ctx,
-            **kwargs,
-        }
+    """Unified model loader with custom Jinja templating, safe failure handling, and warmup."""
+    global LAST_ERROR
+    LAST_ERROR = ""
 
-    llm, err = None, None
-    with Silencer():
+    path = model if isinstance(model, str) else model["path"]
+    if not path or not os.path.exists(path):
+        LAST_ERROR = f"Model file not found: {path}"
+        print(f"{RED}✗ {LAST_ERROR}{RESET}")
+        return None, None
+
+    llm_kwargs = {"model_path": path, "n_gpu_layers": gpu_layers, "n_ctx": n_ctx, **kwargs}
+    llm, formatter, err = None, None, None
+
+    with Catcher() as captured:
         try:
             llm = Llama(**llm_kwargs)
-            print("Loaded! | ", end="", flush=True)
+            family = model.get("family", "") if isinstance(model, dict) else ""
+            templating = temps.TEMPLATES.get(family)
 
-            try:
-                family = model.get("family", "") if isinstance(model, dict) else ""
-                templating = temps.TEMPLATES.get(family)
-                if not templating:
-                    formatter = None
-                elif custom_jinja or reason:
-                    template = templating["template"].replace("__RULE__", f'"{rule}"')
-                    formatter = Jinja2ChatFormatter(
-                        template=template,
-                        eos_token=templating["eos"],
-                        bos_token=templating["bos"],
-                    )
-                    llm.chat_handler = formatter.to_chat_handler()
+            if templating:
+                if custom_jinja or reason:
+                    tmpl = templating["template"].replace("__RULE__", f'"{rule}"')
                 else:
-                    raw_tmpl = llm.metadata.get("tokenizer.chat_template") or templating["template"].replace("__RULE__", '""')
-                    if "enable_thinking" in raw_tmpl:
-                        raw_tmpl = "{%- set enable_thinking = false -%}\n" + raw_tmpl
-                    formatter = Jinja2ChatFormatter(
-                        template=raw_tmpl,
-                        eos_token=templating["eos"],
-                        bos_token=templating["bos"],
-                    )
-                    llm.chat_handler = formatter.to_chat_handler()
+                    tmpl = llm.metadata.get("tokenizer.chat_template") or templating["template"].replace("__RULE__", '""')
+                    if "enable_thinking" in tmpl:
+                        tmpl = "{%- set enable_thinking = false -%}\n" + tmpl
 
-                warmup_msgs = warmup if warmup is not None else ([{"role": "user", "content": "hi"}])
-                llm.create_chat_completion(warmup_msgs, max_tokens=1)
-                print("Warmuped!!", flush=True)
-                return llm, formatter
+                formatter = Jinja2ChatFormatter(template=tmpl, eos_token=templating["eos"], bos_token=templating["bos"])
+                llm.chat_handler = formatter.to_chat_handler()
 
-            except Exception as e:
-                if hasattr(llm, "close"):
-                    llm.close()
-                del llm
-                err = f"Crashed during generation: {e}"
+            llm.create_chat_completion(warmup or [{"role": "user", "content": "hi"}], max_tokens=1)
         except Exception as e:
-            err = f"Crashed during loading: {e}"
+            unload(llm)
+            llm = None
+            err = f"Load failed: {e}"
 
     if err:
-        llm_kwargs["verbose"] = True
-        with Catcher() as c:
-            try:
-                llm = Llama(**llm_kwargs)
-                llm.create_chat_completion([{"role": "user", "content": "hi"}], max_tokens=1)
-            except Exception:
-                llm = None
-        print("")
-        raise MyException(err, c[0])
+        logs = captured[0].strip() if captured and captured[0] else ""
+        LAST_ERROR = f"{err}" + (f" | {logs[-300:]}" if logs else "")
+        print(f"{RED}✗ {err}{RESET}")
+        if logs:
+            print(logs, file=sys.stderr)
+        return None, None
+
+    print("Loaded! | Warmuped!!", flush=True)
+    return llm, formatter
 
 
 def unload(llm):
-    """Cleanly unload and free model from memory and VRAM."""
     if llm is not None:
         if hasattr(llm, "close"):
             llm.close()
@@ -233,13 +191,12 @@ def unload(llm):
 
 
 def cache_warmup(llm, formatter, warmup_messages=None):
-    """Pre-caches the KV tokens for the system prompt to eliminate TTFT bias in benchmarks."""
+    """Pre-caches KV tokens for the system prompt to eliminate TTFT bias."""
     if formatter is None:
         return 0
     formatter.add_generation_prompt = False
-    msgs = warmup_messages if warmup_messages is not None else []
     try:
-        raw = formatter(messages=msgs).prompt
+        raw = formatter(messages=warmup_messages or []).prompt
     except Exception:
         raw = formatter(messages=[{"role": "user", "content": "hi"}]).prompt
     tokens = llm.tokenize(raw.encode("utf-8"), add_bos=False, special=True)
