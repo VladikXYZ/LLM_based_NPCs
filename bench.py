@@ -46,7 +46,6 @@ MESSAGES = [("short", SHORTS), ("long", LONGS)]
 NUM_MESS = len(SHORTS + LONGS)
 HEADER = ["MODEL", "TTFT", "T/s", "USER TOKENS", "NPC TOKENS", "TOTAL TIME", "ALL TOKENS", "DIALOGUE TTFT", "FORMAT OK", "PROMPT", "RESPONSE"]
 ERROR_ROW = [-1] * (len(HEADER) - 2)
-TIMEOUT = 67
 
 
 def split_response(raw, reason=False):
@@ -96,10 +95,12 @@ def run_benchmark(device, reason=False, custom_jinja=False):
     print(f" 🎮 DEVICE:   {device['name']} ({device['type']})")
     print(f" 🧠 MODELS:   {len(models)} model(s): {', '.join(m['name'] for m in models)}")
     print(f" ⚙️  MODE:     {'CUSTOM JINJA' if custom_jinja else 'DEFAULT JINJA'} | {'MINI-REASONING' if reason else 'ONESHOT (NO REASON)'}")
-    print(f" ⏱️  TIMEOUT:  {TIMEOUT}s per model")
+    print(f" ⏱️  TIMEOUT:  {TIMEOUT}s per query")
     print(f"{utils.GREEN}{'=' * 70}{utils.RESET}\n")
 
-    dev_name = f"{device['type']}_{'_'.join(device['name'].split())}"
+    jinja_tag = "custom_jinja" if custom_jinja else "default_jinja"
+    reason_tag = "reason" if reason else "oneshot"
+    dev_name = f"{device['type']}_{'_'.join(device['name'].split())}_{jinja_tag}_{reason_tag}"
     csv_path, log_path = f"{dev_name}.csv", f"{dev_name}.log"
     log_file = open(log_path, "a", encoding="utf-8")
     os.dup2(log_file.fileno(), sys.stderr.fileno())
@@ -111,8 +112,8 @@ def run_benchmark(device, reason=False, custom_jinja=False):
     if custom_jinja or reason:
         base_history, warmup = [], []
     else:
-        base_history = [{"role": "system", "content": NPC.get("role", "") + NPC.get("shared_system_prompt", "")}]
-        warmup = base_history[:] + [{"role": "user", "content": "warmup"}]
+        base_history = [{"role": "system", "content": rule}]
+        warmup = base_history[:]
 
     for idx, model in enumerate(models):
         if model["name"] in completed:
@@ -121,6 +122,7 @@ def run_benchmark(device, reason=False, custom_jinja=False):
 
         context_size = 4096 + reason * 2048
         max_tokens = 64 + reason * 32
+        timeout = 2 + (max_tokens/6)
         print(f"--- {model['name']} ---", file=sys.stderr)
         print(f"[{idx+1}/{len(models)}] Loading {model['name']} (ctx={context_size})... ", end="", flush=True)
 
@@ -139,14 +141,13 @@ def run_benchmark(device, reason=False, custom_jinja=False):
             llm.create_chat_completion(messages=chat_history[:] + [{"role": "user", "content": "Hello, introduce yourself briefly."}], max_tokens=8, stream=False)
             llm.reset()
 
-            model_start = time.perf_counter()
             for name, mess in MESSAGES:
                 prev_n = utils.cache_warmup(llm, formatter, warmup)
                 desc = f"{model['name'][:18]:<18} | {name}"
 
                 for i, user_input in tqdm(enumerate(mess), total=len(mess), desc=desc, unit="query", file=sys.stdout, dynamic_ncols=True):
                     chat_history.append({"role": "user", "content": user_input})
-                    ttft, dialogue_ttft = TIMEOUT * 2, -1
+                    ttft, dialogue_ttft = timeout * 2, -1
                     start_time = time.perf_counter()
                     assistant_response, string_response = [], ""
                     print(f"[{model['name']}] {i}. {name} query", file=sys.stderr, flush=True)
@@ -154,7 +155,7 @@ def run_benchmark(device, reason=False, custom_jinja=False):
                     stream = llm.create_chat_completion(messages=chat_history, stream=True, max_tokens=max_tokens)
                     for chunk in stream:
                         current = time.perf_counter()
-                        if current - model_start > TIMEOUT:
+                        if current - start_time > timeout:
                             raise utils.MyException("Timeout!", f"Ran out of time ({TIMEOUT} s)")
                         delta = chunk["choices"][0]["delta"].get("content", "")
                         if delta:
@@ -168,11 +169,13 @@ def run_benchmark(device, reason=False, custom_jinja=False):
                     if not format_ok:
                         dialogue_ttft = -1
                     total_time = time.perf_counter() - start_time
-                    gen_time = total_time - ttft
                     t_out = len(assistant_response)
-                    tps = (t_out - 1) / gen_time if gen_time > 0 else -1
+                    if t_out == 0:
+                        ttft = -1
+                    gen_time = (total_time - ttft) if ttft >= 0 else 0
+                    tps = (t_out - 1) / gen_time if (t_out > 1 and gen_time > 0) else -1
                     all_tokens = llm.n_tokens
-                    t_in = all_tokens - prev_n - t_out
+                    t_in = max(0, all_tokens - prev_n - t_out)
 
                     chat_history.append({"role": "assistant", "content": string_response})
                     model_log.append([model["name"], ttft, tps, t_in, t_out, total_time, all_tokens, dialogue_ttft, int(format_ok), user_input, assistant_response])

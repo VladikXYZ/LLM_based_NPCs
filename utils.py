@@ -173,7 +173,7 @@ def better_load(model, gpu_layers=-1, n_ctx=4096, rule="", custom_jinja=True, re
 
             if templating:
                 if custom_jinja or reason:
-                    tmpl = templating["template"].replace("__RULE__", f'"{rule}"')
+                    tmpl = templating["template"].replace("__RULE__", json.dumps(rule))
                 else:
                     tmpl = llm.metadata.get("tokenizer.chat_template") or templating["template"].replace("__RULE__", '""')
                     if "enable_thinking" in tmpl:
@@ -218,7 +218,8 @@ def cache_warmup(llm, formatter, warmup_messages=None):
         raw = formatter(messages=[{"role": "user", "content": "hi"}]).prompt
     tokens = llm.tokenize(raw.encode("utf-8"), add_bos=False, special=True)
     llm.reset()
-    llm.eval(tokens)
-    llama_cpp.llama_synchronize(llm._ctx.ctx)
+    if tokens:
+        llm.eval(tokens)
+        llama_cpp.llama_synchronize(llm._ctx.ctx)
     formatter.add_generation_prompt = True
     return len(tokens)
