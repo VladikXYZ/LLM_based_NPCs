@@ -393,5 +393,23 @@
     "quant": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_K_M.gguf",
     "family": "chatml_inline",
     "valid": true
+  },
+  {
+    "name": "tinybrainbot v5.1 0.1B",
+    "repo": "nkthebass/tinybrainbot-100m-v5.1-instruct",
+    "quant": "tinybrainbot-100m-v5.1-instruct-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "tinybrainbot v5.1 0.4B A0.08B",
+    "repo": "nkthebass/tinybrainbot-360m-a75m-v5.1-instruct",
+    "quant": "tinybrainbot-360m-a75m-v5.1-instruct-Q4_K_M.gguf",
+    "valid": true
+  },
+  {
+    "name": "MiniCPM5 15B A2.5B",
+    "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "quant": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+    "valid": true
   }
 ]

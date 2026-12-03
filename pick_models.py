@@ -13,6 +13,8 @@ import urllib.request
 import urllib.error
 import questionary
 
+# Paste your Hugging Face collection URL or slug here (e.g. "https://huggingface.co/collections/user/slug" or "user/slug")
+COLLECTION = "https://huggingface.co/collections/vladikxyz/llm-based-npcs"
 ALL_MODELS_FILE = "data/all_models.json"
 PRIORITY_QUANTS = ("q4_k_m", "ud-q4_k_m", "q4_0", "q2_k", "q2_0", "iq2_xs", "iq1_m", "iq1_s")
 
@@ -67,7 +69,7 @@ def save_all_models(path: str, models: list[dict]):
 
 def main():
     parser = argparse.ArgumentParser(description="Pick GGUF models from a Hugging Face collection into data/all_models.json")
-    parser.add_argument("-c", "--collection", default=None, help="Collection slug or URL (e.g. vladikxyz/test-...)")
+    parser.add_argument("-c", "--collection", default=COLLECTION, help="Collection slug or URL (defaults to COLLECTION constant at top of file)")
     parser.add_argument("-o", "--output", default=ALL_MODELS_FILE, help=f"Output JSON path (default: {ALL_MODELS_FILE})")
     parser.add_argument("--token", default=os.environ.get("HF_TOKEN", ""), help="Hugging Face token for private/gated collections")
     parser.add_argument("--include-existing", action="store_true", help="Do not skip repos already in all_models.json")
