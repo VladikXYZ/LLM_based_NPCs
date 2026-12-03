@@ -13,7 +13,7 @@ import temps
 
 # --- Paths ---
 DEVICES_FILE = "data/devices.json"
-MODELS_FILE = "data/models.json"
+MODELS_FILE = "data/all_models.json"
 MODELS_DIRECTORY = "models"
 SHORTS_FILE = "data/shorts.json"
 LONGS_FILE = "data/longs.json"
@@ -124,12 +124,29 @@ def resolve_device(spec=None, devices=None):
     sys.exit(f"{RED}Device not found: '{spec}'. Available: {[d['name'] for d in devices]}{RESET}")
 
 
+def resolve_model_path(model):
+    if isinstance(model, str):
+        return model
+    if model.get("path"):
+        return model["path"]
+    source = model.get("quant") or model.get("url") or ""
+    filename = os.path.basename(source.split("?")[0])
+    return os.path.join(MODELS_DIRECTORY, filename) if filename else ""
+
+
 def get_models():
     if not os.path.exists(MODELS_DIRECTORY):
         return []
     try:
         with open(MODELS_FILE, "r", encoding="utf-8") as f:
-            return [m for m in json.load(f) if os.path.exists(m["path"])]
+            models = []
+            for m in json.load(f):
+                if not m.get("valid", True):
+                    continue
+                path = resolve_model_path(m)
+                if path and os.path.exists(path):
+                    models.append({**m, "path": path})
+            return models
     except Exception:
         return []
 
@@ -139,7 +156,7 @@ def better_load(model, gpu_layers=-1, n_ctx=4096, rule="", custom_jinja=True, re
     global LAST_ERROR
     LAST_ERROR = ""
 
-    path = model if isinstance(model, str) else model["path"]
+    path = resolve_model_path(model)
     if not path or not os.path.exists(path):
         LAST_ERROR = f"Model file not found: {path}"
         print(f"{RED}✗ {LAST_ERROR}{RESET}")

@@ -4,7 +4,7 @@ from llama_cpp import Llama
 import utils
 
 MODEL_DIR = "models/"
-OUTPUT_FILE = "outcomes/extracted_templates_flash.txt"
+OUTPUT_FILE = "outcomes/extr_temp.txt"
 
 
 def find_gguf_files(model_dir, recursive=False):

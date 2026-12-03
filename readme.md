@@ -16,6 +16,10 @@ This repository contains the configuration and logic to run **llama-cpp-python**
     ```bash
     vulkaninfo --summary
     ```
+    *   On Linux, check that all Vulkan build requirements (`vulkaninfo`, `glslc`, `libvulkan`, `vulkan-headers`, `spirv-headers`) are installed (works in `bash`, `zsh`, and `fish`):
+    ```bash
+    bash -c 'for c in "vulkaninfo:command -v vulkaninfo" "glslc:command -v glslc" "libvulkan:ldconfig -p | grep -q libvulkan.so" "vulkan-headers:test -f /usr/include/vulkan/vulkan.hpp -o -f ${VULKAN_SDK:-/none}/include/vulkan/vulkan.hpp" "spirv-headers:pkg-config --exists SPIRV-Headers || test -f /usr/share/cmake/SPIRV-Headers/SPIRV-HeadersConfig.cmake -o -f ${VULKAN_SDK:-/none}/include/spirv/unified1/spirv.hpp"; do n=${c%%:*}; eval "${c#*:}" >/dev/null 2>&1 && echo "✅ $n" || echo "❌ $n"; done'
+    ```
     * Vulkan SDK required components:
       * The Vulkan SDK Core
       * GLM Headers.
@@ -68,6 +72,10 @@ $env:CMAKE_ARGS="-DGGML_VULKAN=on -DVulkan_SDK='C:\VulkanSDK\1.4.341.1' -DVulkan
 ---
 
 #### 🐧 Linux (Ubuntu 24.04 and CachyOS)
+Install Vulkan build dependencies if missing:
+- **CachyOS / Arch:** `sudo pacman -S vulkan-headers spirv-headers shaderc vulkan-icd-loader vulkan-tools`
+- **Ubuntu 24.04:** `sudo apt install libvulkan-dev spirv-headers glslc vulkan-tools`
+
 Vulkan:
 ```bash
 export CMAKE_ARGS="-DGGML_VULKAN=on"
@@ -98,6 +106,6 @@ python chat.py     # interactive chat: pick a device and a model
 python bench.py    # benchmark
 ```
 
-Models are `.gguf` files in `models/` that are listed in `data/models.json` (matched by `path`). The Supra model (`Supra-Router-51M-Q1_0.gguf`) is included by default, so you can check that everything works by running `python bench.py 0` (device `0` from the device list). It is a tiny router model, so its output is not meaningful chat; it only verifies the install. Download other GGUF models into `models/` to use them.
+Models are `.gguf` files in `models/` that are listed in `data/all_models.json` (matched by `quant` filename, with `valid: true`). The Supra model (`Supra-Router-51M-Q1_0.gguf`) is included by default, so you can check that everything works by running `python bench.py 0` (device `0` from the device list). It is a tiny router model, so its output is not meaningful chat; it only verifies the install. Download other GGUF models into `models/` to use them.
 
 > **Windows:** if output is piped/redirected and Python crashes with `UnicodeEncodeError`, set `PYTHONUTF8=1`.

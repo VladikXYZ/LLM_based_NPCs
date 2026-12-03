@@ -189,6 +189,24 @@ TEMPLATES = {
 {%- endif -%}"""
     },
 
+    # Spark X2.6: suppresses thinking with a bare </think> directly after <|Bot|> (no opening <think>)
+    "spark26": {
+        "bos": "",
+        "eos": "<｜end▁of▁sentence｜>",
+        "template": """{%- set shared_prompt = __RULE__ -%}
+{{- '<｜start▁of▁sentence｜><|System|>\n' + shared_prompt + '<｜end▁of▁sentence｜>' -}}
+{%- for message in messages -%}
+    {%- if message.role == 'assistant' -%}
+        {{- '<｜start▁of▁sentence｜><|Bot|></think>' + message.content + '<｜end▁of▁sentence｜>' -}}
+    {%- else -%}
+        {{- '<｜start▁of▁sentence｜><|User|>' + message.content + '<｜end▁of▁sentence｜>' -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<｜start▁of▁sentence｜><|Bot|></think>' -}}
+{%- endif -%}"""
+    },
+
     # gemma 4 E2B, E4B: no thought channel (with an empty one they write their reasoning into the reply)
     "gemma": {
         "bos": "<bos>",
@@ -279,6 +297,25 @@ TEMPLATES = {
 {%- endfor -%}
 {%- if add_generation_prompt -%}
 {{- '<|ifm|im_start|>assistant\n<ifm|think>\n</ifm|think>\n' -}}
+{%- endif -%}"""
+    },
+
+    # Hy-Memory: appends reasoning_effort:no_think to the system prompt and uses an empty inline <think></think>
+    "hy_memory": {
+        "bos": "<｜hy_begin▁of▁sentence｜>",
+        "eos": "<eos:6124c78e>",
+        "template": """{%- set shared_prompt = __RULE__ -%}
+{{- bos_token if bos_token is defined else '' -}}
+{{- shared_prompt + '<｜reasoning_mode｜>reasoning_effort:no_think' -}}
+{%- for message in messages -%}
+    {%- if message.role == 'assistant' -%}
+        {{- '<｜hy_Assistant｜><think></think>' + message.content + '<eos:6124c78e>' -}}
+    {%- else -%}
+        {{- '<｜hy_User｜>' + message.content -}}
+    {%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<｜hy_Assistant｜><think></think>' -}}
 {%- endif -%}"""
     }
 }
